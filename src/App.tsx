@@ -4,11 +4,17 @@ import { useTheme } from "./contexts/ThemeContext";
 import { Card } from "./components/Card";
 import { ItemList } from "./components/ItemList";
 import { SearchBar } from "./components/SearchBar";
-import { toPokemon, type Pokemon, type PokemonDetailResponse, type PokemonListResponse } from "./types/api";
+import {
+  toPokemon,
+  type Pokemon,
+  type PokemonDetailResponse,
+  type PokemonListResponse,
+} from "./types/api";
 import "./App.css";
 
 const PAGE_SIZE = 20;
 const API_BASE = "https://pokeapi.co/api/v2/pokemon";
+const ALL_CATEGORIES = "all";
 
 // ---- useReducer: favorites -------------------------------------------
 // A Set is genuinely "complex state" — toggling one favorite must not
@@ -43,6 +49,7 @@ function App() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [showFavorites, setShowFavorites] = useState(false);
+  const [category, setCategory] = useState(ALL_CATEGORIES);
   const [offset, setOffset] = useState(0);
   const [allPokemon, setAllPokemon] = useState<Pokemon[]>([]);
   const [previewPokemon, setPreviewPokemon] = useState<Pokemon | null>(null);
@@ -107,9 +114,17 @@ function App() {
   const filtered = useMemo(() => {
     const source = showFavorites ? favoritePokemon : allPokemon;
     const term = searchTerm.trim().toLowerCase();
-    if (!term) return source;
-    return source.filter((p) => p.name.includes(term));
-  }, [allPokemon, favoritePokemon, searchTerm, showFavorites]);
+    return source.filter((p) => {
+      const matchesSearch = !term || p.name.includes(term);
+      const matchesCategory = category === ALL_CATEGORIES || p.types.includes(category);
+      return matchesSearch && matchesCategory;
+    });
+  }, [allPokemon, category, favoritePokemon, searchTerm, showFavorites]);
+
+  const categories = useMemo(
+    () => Array.from(new Set(allPokemon.flatMap((pokemon) => pokemon.types))).sort(),
+    [allPokemon],
+  );
 
   const isInitialLoad = fetchState.status === "loading" && allPokemon.length === 0;
   const isLoadingMore = fetchState.status === "loading" && allPokemon.length > 0;
@@ -160,6 +175,27 @@ function App() {
         </button>
       </div>
 
+      <div className="category-bar" aria-label="Pokemon categories">
+        <span className="category-bar__label">Categories</span>
+        <button
+          className={`category-button ${category === ALL_CATEGORIES ? "category-button--active" : ""}`}
+          type="button"
+          onClick={() => setCategory(ALL_CATEGORIES)}
+        >
+          All types
+        </button>
+        {categories.map((type) => (
+          <button
+            className={`category-button ${category === type ? "category-button--active" : ""}`}
+            type="button"
+            key={type}
+            onClick={() => setCategory(type)}
+          >
+            {capitalize(type)}
+          </button>
+        ))}
+      </div>
+
       {/* ---- discriminated-union-driven conditional rendering ---- */}
       {isInitialLoad && <p className="status status--loading">Loading Pokemon...</p>}
 
@@ -175,7 +211,9 @@ function App() {
             emptyMessage={
               showFavorites
                 ? "No favorites yet. Tap a card to favorite it."
-                : "No Pokemon match your search."
+                : category !== ALL_CATEGORIES
+                  ? `No ${capitalize(category)} Pokemon match these filters.`
+                  : "No Pokemon match your search."
             }
             renderItem={(p) => (
               <Card
@@ -184,6 +222,11 @@ function App() {
                 imageUrl={p.imageUrl}
                 onClick={() => dispatch({ type: "toggle", name: p.name })}
               >
+                <div className="card__meta">
+                  {p.types.map((type) => (
+                    <span className="type-badge" key={type}>{capitalize(type)}</span>
+                  ))}
+                </div>
                 <div className="card__abilities" aria-label={`${capitalize(p.name)} abilities`}>
                   {p.abilities.length > 0 ? (
                     p.abilities.map((ability) => (
@@ -216,7 +259,7 @@ function App() {
             )}
           />
 
-          {!searchTerm && !showFavorites && hasNextPage && (
+          {!searchTerm && !showFavorites && category === ALL_CATEGORIES && hasNextPage && (
             <button
               className="load-more"
               disabled={isLoadingMore}

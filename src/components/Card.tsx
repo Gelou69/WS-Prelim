@@ -9,7 +9,7 @@ interface CardProps {
   children?: ReactNode;
 }
 
-const FALLBACK_IMAGE = "https://placehold.co/256x256/E2E8F0/475569?text=Pokémon";
+const FALLBACK_IMAGE = "/pokemon-placeholder.svg";
 
 export function Card({ title, subtitle, imageUrl, onClick, children }: CardProps) {
   const isInteractive = typeof onClick === "function";

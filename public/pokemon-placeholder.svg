@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Pokemon image unavailable</title>
+  <rect width="256" height="256" fill="#e2e8f0"/>
+  <circle cx="128" cy="128" r="62" fill="#fff" stroke="#475569" stroke-width="10"/>
+  <path d="M66 128h124" stroke="#475569" stroke-width="10"/>
+  <circle cx="128" cy="128" r="19" fill="#cc2b3f" stroke="#475569" stroke-width="8"/>
+</svg>

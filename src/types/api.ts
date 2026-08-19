@@ -17,10 +17,17 @@ export interface PokemonAbilityEntry {
   };
 }
 
+export interface PokemonTypeEntry {
+  type: {
+    name: string;
+  };
+}
+
 export interface PokemonDetailResponse {
   id: number;
   name: string;
   abilities: PokemonAbilityEntry[];
+  types: PokemonTypeEntry[];
   sprites: {
     other?: {
       "official-artwork"?: {
@@ -30,30 +37,32 @@ export interface PokemonDetailResponse {
   };
 }
 
+export const POKEMON_IMAGE_BASE =
+  "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork";
+
 export interface Pokemon {
   id: number;
   name: string;
   imageUrl: string;
   abilities: string[];
+  types: string[];
 }
 
 export function toPokemon(item: PokemonListItem, detail?: PokemonDetailResponse): Pokemon {
   const pathParts = item.url.split("/").filter(Boolean);
   const rawId = Number(pathParts[pathParts.length - 1] ?? "0");
   const id = Number.isFinite(rawId) && rawId > 0 ? rawId : 0;
-  const placeholder = "https://placehold.co/256x256/E2E8F0/475569?text=Pokémon";
+  const placeholder = "/pokemon-placeholder.svg";
 
-  // Use the official Pokémon CDN instead of the GitHub-hosted sprite endpoint,
-  // because the GitHub raw URLs are often rate-limited and return 429s in browsers.
   const imageUrl =
-    id > 0
-      ? `https://assets.pokemon.com/assets/cms2/img/pokedex/detail/${String(id).padStart(3, "0")}.png`
-      : placeholder;
+    detail?.sprites.other?.["official-artwork"]?.front_default ??
+    (id > 0 ? `${POKEMON_IMAGE_BASE}/${id}.png` : placeholder);
 
   return {
     id,
     name: item.name,
     imageUrl,
     abilities: detail?.abilities?.map((entry) => entry.ability.name) ?? [],
+    types: detail?.types?.map((entry) => entry.type.name) ?? [],
   };
 }

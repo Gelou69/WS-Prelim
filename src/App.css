@@ -162,6 +162,42 @@ body {
   font-weight: 600;
 }
 
+.category-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.category-bar__label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.category-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.category-button--active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .search-bar {
   width: 100%;
   padding: 0.7rem 1rem;
@@ -249,6 +285,26 @@ body {
   margin: 0 0 0.5rem;
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0.5rem;
+}
+
+.type-badge {
+  border-radius: 999px;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.type-badge {
+  background: var(--surface-alt, var(--accent-soft));
+  color: var(--text-muted);
+  border: 1px solid var(--border);
 }
 
 .card__abilities {
