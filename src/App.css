@@ -35,7 +35,9 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  padding: 1.5rem;
+  width: 100%;
+  padding: 1.5rem 0;
+  overflow-x: hidden;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -90,6 +92,7 @@ body {
   align-items: center;
   gap: 0.5rem 1rem;
   margin-bottom: 1.25rem;
+  padding-inline: 1rem;
 }
 
 .app__brand {
@@ -206,7 +209,7 @@ body {
   background: var(--surface);
   color: var(--text);
   font-size: 1rem;
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
 }
 
 .status {
@@ -226,7 +229,7 @@ body {
 
 .item-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -377,6 +380,42 @@ body {
 .load-more:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding-top: 1rem;
+  }
+
+  .app__header {
+    align-items: flex-start;
+    padding-inline: 0.75rem;
+  }
+
+  .app__brand {
+    flex: 1 1 100%;
+  }
+
+  .app__header h1 {
+    font-size: 1.35rem;
+  }
+
+  .theme-toggle {
+    margin-left: 0;
+  }
+
+  .search-bar,
+  .toolbar,
+  .category-bar,
+  .status,
+  .load-more {
+    margin-inline: 0.75rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .item-list {
+    gap: 0.5rem;
+  }
 }
 
 .empty-state {
