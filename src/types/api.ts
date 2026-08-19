@@ -23,11 +23,22 @@ export interface PokemonTypeEntry {
   };
 }
 
+export interface PokemonStatEntry {
+  base_stat: number;
+  stat: {
+    name: string;
+  };
+}
+
 export interface PokemonDetailResponse {
   id: number;
   name: string;
   abilities: PokemonAbilityEntry[];
   types: PokemonTypeEntry[];
+  height: number;
+  weight: number;
+  base_experience: number | null;
+  stats: PokemonStatEntry[];
   sprites: {
     other?: {
       "official-artwork"?: {
@@ -46,6 +57,10 @@ export interface Pokemon {
   imageUrl: string;
   abilities: string[];
   types: string[];
+  height: number;
+  weight: number;
+  baseExperience: number | null;
+  stats: PokemonStatEntry[];
 }
 
 export function toPokemon(item: PokemonListItem, detail?: PokemonDetailResponse): Pokemon {
@@ -64,5 +79,9 @@ export function toPokemon(item: PokemonListItem, detail?: PokemonDetailResponse)
     imageUrl,
     abilities: detail?.abilities?.map((entry) => entry.ability.name) ?? [],
     types: detail?.types?.map((entry) => entry.type.name) ?? [],
+    height: detail?.height ?? 0,
+    weight: detail?.weight ?? 0,
+    baseExperience: detail?.base_experience ?? null,
+    stats: detail?.stats ?? [],
   };
 }

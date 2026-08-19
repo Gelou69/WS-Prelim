@@ -220,6 +220,7 @@ function App() {
                 title={capitalize(p.name)}
                 subtitle={`#${p.id.toString().padStart(3, "0")}`}
                 imageUrl={p.imageUrl}
+                onImageClick={() => setPreviewPokemon(p)}
                 onClick={() => dispatch({ type: "toggle", name: p.name })}
               >
                 <div className="card__meta">
@@ -293,6 +294,28 @@ function App() {
               src={previewPokemon.imageUrl}
               alt={capitalize(previewPokemon.name)}
             />
+            <div className="image-modal__details">
+              <h2>{capitalize(previewPokemon.name)}</h2>
+              <div className="image-modal__measurements">
+                <span>Height: <strong>{formatHeight(previewPokemon.height)}</strong></span>
+                <span>Weight: <strong>{formatWeight(previewPokemon.weight)}</strong></span>
+                <span>Base XP: <strong>{previewPokemon.baseExperience ?? "-"}</strong></span>
+              </div>
+              <div className="stat-list" aria-label={`${capitalize(previewPokemon.name)} base stats`}>
+                {previewPokemon.stats.map((stat) => (
+                  <div className="stat-row" key={stat.stat.name}>
+                    <span className="stat-row__label">{statLabel(stat.stat.name)}</span>
+                    <div className="stat-row__track">
+                      <span
+                        className="stat-row__fill"
+                        style={{ width: `${Math.min((stat.base_stat / 255) * 100, 100)}%` }}
+                      />
+                    </div>
+                    <span className="stat-row__value">{stat.base_stat}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -306,6 +329,21 @@ function App() {
 
 function capitalize(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+function statLabel(name: string): string {
+  return name
+    .split("-")
+    .map(capitalize)
+    .join("-");
+}
+
+function formatHeight(value: number): string {
+  return value > 0 ? `${(value / 10).toFixed(1)} m` : "-";
+}
+
+function formatWeight(value: number): string {
+  return value > 0 ? `${(value / 10).toFixed(1)} kg` : "-";
 }
 
 export default App;

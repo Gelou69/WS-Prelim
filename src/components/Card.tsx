@@ -4,6 +4,7 @@ interface CardProps {
   title: string;
   subtitle?: string;
   imageUrl?: string;
+  onImageClick?: () => void;
   onClick?: () => void;
   /** Extra content the parent wants injected below the title/subtitle. */
   children?: ReactNode;
@@ -11,7 +12,7 @@ interface CardProps {
 
 const FALLBACK_IMAGE = "/pokemon-placeholder.svg";
 
-export function Card({ title, subtitle, imageUrl, onClick, children }: CardProps) {
+export function Card({ title, subtitle, imageUrl, onImageClick, onClick, children }: CardProps) {
   const isInteractive = typeof onClick === "function";
 
   return (
@@ -34,6 +35,12 @@ export function Card({ title, subtitle, imageUrl, onClick, children }: CardProps
           src={imageUrl}
           alt={title}
           loading="lazy"
+          onClick={(event) => {
+            if (onImageClick) {
+              event.stopPropagation();
+              onImageClick();
+            }
+          }}
           onError={(event) => {
             const target = event.currentTarget;
             if (!target.dataset.fallbackApplied) {
